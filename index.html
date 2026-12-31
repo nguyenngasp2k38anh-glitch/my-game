@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rắn Săn Mồi</title>
+  <style>
+    body { margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; background: #111; color: #fff; font-family: sans-serif; }
+    canvas { border: 2px solid #4caf50; background: #000; }
+    #score { font-size: 20px; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <div id="score">Điểm: 0 (Dùng phím mũi tên để chơi)</div>
+  <canvas id="game" width="400" height="400"></canvas>
+  <script>
+    const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+    const box = 20;
+    let snake = [{ x: 10 * box, y: 10 * box }], food = spawnFood(), dir = "RIGHT", score = 0;
+
+    function spawnFood() {
+      return { x: Math.floor(Math.random() * 20) * box, y: Math.floor(Math.random() * 20) * box };
+    }
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "ArrowLeft" && dir !== "RIGHT") dir = "LEFT";
+      else if (e.key === "ArrowUp" && dir !== "DOWN") dir = "UP";
+      else if (e.key === "ArrowRight" && dir !== "LEFT") dir = "RIGHT";
+      else if (e.key === "ArrowDown" && dir !== "UP") dir = "DOWN";
+    });
+
+    function draw() {
+      ctx.clearRect(0, 0, 400, 400);
+      ctx.fillStyle = "#ff5252";
+      ctx.fillRect(food.x, food.y, box, box);
+
+      snake.forEach((s, i) => {
+        ctx.fillStyle = i === 0 ? "#4caf50" : "#81c784";
+        ctx.fillRect(s.x, s.y, box - 1, box - 1);
+      });
+
+      let head = { ...snake[0] };
+      if (dir === "LEFT") head.x -= box;
+      if (dir === "UP") head.y -= box;
+      if (dir === "RIGHT") head.x += box;
+      if (dir === "DOWN") head.y += box;
+
+      if (head.x < 0 || head.x >= 400 || head.y < 0 || head.y >= 400 || snake.some(s => s.x === head.x && s.y === head.y)) {
+        alert("Thua rồi! Điểm của bạn: " + score);
+        snake = [{ x: 10 * box, y: 10 * box }]; dir = "RIGHT"; score = 0;
+        document.getElementById("score").innerText = "Điểm: 0";
+        return;
+      }
+
+      snake.unshift(head);
+      if (head.x === food.x && head.y === food.y) {
+        score++;
+        document.getElementById("score").innerText = "Điểm: " + score;
+        food = spawnFood();
+      } else {
+        snake.pop();
+      }
+    }
+    setInterval(draw, 110);
+  </script>
+</body>
+</html>
